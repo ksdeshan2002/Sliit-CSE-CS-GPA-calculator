@@ -152,8 +152,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
 .hside{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
 .seg{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:14px}
 .seg button{padding:8px 6px;font-size:14px;border-radius:10px;line-height:1.2}
-nav.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;overflow:visible}
-nav.tabs button{white-space:normal;padding:10px 4px;font-size:14px;line-height:1.2;text-align:center}
+nav.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;overflow:visible}
+nav.tabs button{white-space:normal;padding:10px 3px;font-size:13px;line-height:1.2;text-align:center}
 .big{font-size:56px}
 .cgt{font-size:14px}
 .cgt th,.cgt td{padding-left:4px;padding-right:4px}
@@ -163,6 +163,47 @@ nav.tabs button{white-space:normal;padding:10px 4px;font-size:14px;line-height:1
 .cgt .w{display:block;font-weight:400}
 .cgt input{padding:7px 6px}
 .cgt td:last-child:empty{display:none}
+}
+.pcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:4px}
+.pcard{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pcard:hover{border-color:var(--acc)}
+.pcard.on{border:2px solid var(--band);background:var(--accbg);padding:11px 13px}
+.pcard b{font:700 30px/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pcard b.badv{color:var(--bad)}
+.pcard small{font-size:13px;color:var(--mute);line-height:1.35}
+.pt{width:100%;border-collapse:collapse;font-size:15px}
+.pt th{font-size:13px;color:var(--mute);font-weight:500;text-align:left;padding:0 8px 8px;border-bottom:1px solid var(--line)}
+.pt td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.pt td:first-child{white-space:nowrap;font-weight:500}
+.pt small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.pt input{max-width:96px;min-width:76px}
+.pt .nd{font-weight:700;font-variant-numeric:tabular-nums;font-size:17px}
+.pt .nd.badv{color:var(--bad)}
+.pt .mx{font-size:13px;color:var(--mute);max-width:260px}
+.pt tr.done td{background:var(--panel)}
+.st{font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;background:var(--line);color:var(--ink)}
+.st.p{background:var(--accbg);color:var(--acc)}
+.pfig{position:relative;height:300px;margin-top:8px}
+.pfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pfig text{font:12px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.pfig text.v{fill:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid var(--acc);vertical-align:middle;margin-right:6px}
+.legend i.d{border-top-style:dashed}
+.legend i.t{border-top:2px dashed var(--bad)}
+@media(max-width:900px){.pcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+.pcard b{font-size:24px}
+.pt thead{display:none}
+.pt tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.pt td,.pt tr.done td{display:block;border:0;padding:0;background:none}
+.pt tr.done{background:var(--panel)}
+.pt td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:400}
+.pt td:first-child,.pt td.mx{grid-column:1/-1}
+.pt td:first-child::before{display:none}
+.pt td.mx:empty{display:none}
+.pt .mx{max-width:none}
+.pfig{height:240px}
 }
 @media(max-width:380px){.hside{grid-template-columns:minmax(0,1fr)}.gbtn{justify-self:start}}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static}.fc{grid-template-columns:minmax(0,1fr)}}
@@ -204,6 +245,7 @@ nav.tabs button{white-space:normal;padding:10px 4px;font-size:14px;line-height:1
       <button role="tab" id="t-sem" data-tab="sem">Semester GPA</button>
       <button role="tab" id="t-custom" data-tab="custom">Custom GPA</button>
       <button role="tab" id="t-cgpa" data-tab="cgpa">CGPA &amp; WGPA</button>
+      <button role="tab" id="t-plan" data-tab="plan">Target planner</button>
     </nav>
   </div>
 </header>
@@ -271,7 +313,7 @@ nav.tabs button{white-space:normal;padding:10px 4px;font-size:14px;line-height:1
       <div class="fc">
         <div>
           <h2>What do I need?</h2>
-          <p style="color:var(--mute);font-size:14px;margin:6px 0 14px">Using the 10 / 20 / 30 / 40 year weights and the years you have fully completed, this finds the average GPA you need in every remaining year.</p>
+          <p style="color:var(--mute);font-size:14px;margin:6px 0 14px">Using the 10 / 20 / 30 / 40 year weights and every semester you have entered, this finds the GPA you need in each remaining semester to reach a WGPA target.</p>
           <label for="target" style="font-size:14px;color:var(--mute)">Target class</label>
           <select id="target">
             <option value="3.7">First Class (3.70)</option>
@@ -282,6 +324,28 @@ nav.tabs button{white-space:normal;padding:10px 4px;font-size:14px;line-height:1
         </div>
         <div class="fcout" id="fcOut"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- TARGET PLANNER -->
+  <section class="view" id="v-plan">
+    <div class="panel">
+      <div class="ph"><div><h2>Target planner</h2><p>Uses the GPAs and credits from the CGPA &amp; WGPA tab. Each semester counts by its real share of the final WGPA. Pick a class to plan for.</p></div>
+        <button class="btn" data-tab="cgpa">Edit my GPAs</button></div>
+      <div class="pcards" id="pCards"></div>
+    </div>
+    <div class="grid sec">
+      <div class="panel">
+        <div class="ph"><div><h2 id="pTitle">Semester by semester</h2><p>Type an expected GPA into any upcoming semester to lock it in. The other semesters then show what they still need.</p></div></div>
+        <div class="scroll"><table class="pt"><thead><tr><th>Semester</th><th>Credits</th><th>Share of WGPA</th><th>Your GPA / plan</th><th>Needed</th><th>Grade mix to hit it</th></tr></thead><tbody id="pBody"></tbody></table></div>
+        <div class="acts"><button class="btn warn" id="pClear">Clear planned GPAs</button></div>
+      </div>
+      <aside class="res" id="pRes"></aside>
+    </div>
+    <div class="panel sec">
+      <div class="ph"><div><h2 id="pChartT">Your path</h2><p>Solid: GPAs you have. Dashed: your plans and the GPA still needed in the rest.</p></div></div>
+      <div class="pfig" id="pFig"></div>
+      <div class="legend"><span><i></i>Completed</span><span><i class="d"></i>Planned or needed</span><span><i class="t"></i>Target WGPA</span></div>
     </div>
   </section>
 </main>
@@ -308,7 +372,7 @@ nav.tabs button{white-space:normal;padding:10px 4px;font-size:14px;line-height:1
     <p class="formula">CGPA = the same sum over every completed semester (each credit counts equally)</p>
     <p class="formula">YGPA = credit-weighted GPA of the two semesters in a year</p>
     <p class="formula">WGPA = 0.10·Y1 + 0.20·Y2 + 0.30·Y3 + 0.40·Y4</p>
-    <p>Part way through the degree, the calculator shows a normalised WGPA: the weighted sum of the years you have so far divided by the sum of their weights. With Years 1 and 2 only, that is (0.10·Y1 + 0.20·Y2) ÷ 0.30.</p>
+    <p>Part way through the degree, the calculator shows a normalised WGPA: the weighted sum of the years you have so far divided by the sum of their weights. With Years 1 and 2 only, that is (0.10·Y1 + 0.20·Y2) ÷ 0.30. A half-finished year counts for the share of its credits you have completed.</p>
     <h3>CGPA vs WGPA</h3>
     <p>CGPA treats every credit the same. WGPA gives later years more weight, so a strong Year 3 and Year 4 lift the final class more than Year 1.</p>
     <h3>Class of degree (by WGPA)</h3>
@@ -362,7 +426,7 @@ const semLabel=s=>`Year ${s[0]} · Sem ${s[2]}`;
 const rowOf=m=>({code:m.code,name:m.name,credits:m.credits,grade:'',marks:'',ngpa:!!m.ngpa,repeat:false,elective:!!m.elective});
 const blank=()=>({code:'',name:'',credits:3,grade:'',marks:'',ngpa:false,repeat:false});
 const defCredits=(p,s)=>CUR[p][s].filter(m=>!m.ngpa&&!m.elective).reduce((a,m)=>a+m.credits,0)+3*((ELN[p]||{})[s]||0);
-const fresh=()=>({prog:'CS',tab:'sem',sem:{CS:'1-1',CSE:'1-1'},rows:{CS:{},CSE:{}},custom:[blank(),blank(),blank(),blank()],cg:{CS:{},CSE:{}},upTo:{CS:'4-2',CSE:'4-2'},target:'3.7'});
+const fresh=()=>({prog:'CS',tab:'sem',sem:{CS:'1-1',CSE:'1-1'},rows:{CS:{},CSE:{}},custom:[blank(),blank(),blank(),blank()],cg:{CS:{},CSE:{}},upTo:{CS:'4-2',CSE:'4-2'},target:'3.7',plan:{CS:{},CSE:{}},ptarget:'3.7'});
 const KEY='sliit-cs-cse-gpa-v1';
 let S;
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
@@ -491,7 +555,10 @@ function cgCalc(){
   const ygpa={};let ws=0,wt=0,done=0,doneW=0;
   [1,2,3,4].forEach(y=>{if(yr[y][1]){ygpa[y]=yr[y][0]/yr[y][1];ws+=W[y]*ygpa[y];wt+=W[y]}if(yr[y][2]===2){done+=W[y]*ygpa[y];doneW+=W[y]}});
   const complete=[1,2,3,4].filter(y=>yr[y][2]===2);
-  return {cgpa:cr?pts/cr:null,pts,cr,ygpa,yr,sem,up,wnorm:wt?ws/wt:null,wt,wfull:complete.length===4?ws:null,complete,done,doneW};
+  // in-progress WGPA: each semester counts by its share of its year's credits (same as the Target planner)
+  const yc={};SEMS.forEach(s=>{yc[s[0]]=(yc[s[0]]||0)+(parseFloat(cgRow(s).credits)||0)});
+  let se=0,sg=0;SEMS.forEach((s,i)=>{if(i>up)return;const e=cgRow(s),g=parseFloat(e.gpa),c=parseFloat(e.credits);if(!(g>=0&&g<=4)||!(c>0)||!yc[s[0]])return;const w=W[s[0]]*c/yc[s[0]];se+=w;sg+=w*g});
+  return {cgpa:cr?pts/cr:null,pts,cr,ygpa,yr,sem,up,wnorm:se?sg/se:null,wt,wfull:complete.length===4?ws:null,complete,done,doneW};
 }
 function renderCgTable(){
   const p=S.prog;
@@ -507,11 +574,11 @@ function renderCgTable(){
 function renderCg(){
   const r=cgCalc(),p=S.prog,wg=r.wfull!=null?r.wfull:r.wnorm,c=cls(wg),cc=cls(r.cgpa);
   const fin=r.wfull!=null;
-  const why=c&&cc&&c[0]!==cc[0]?`<p class="why">The two classes differ because WGPA gives later years more weight (10/20/30/40%), while CGPA counts every credit the same. Your final class is decided by WGPA after Year 4.</p>`:'';
   const pill=k=>k?`<span class="pill ${k[1]}">${k[0]}</span>`:'';
-  $('cgRes').innerHTML=r.cgpa==null?`<div class="res-k">CGPA up to ${semLabel(S.upTo[p])}</div><div class="big">—</div><span class="pill">Enter a GPA to start</span>`:
-`<div class="gv"><div class="res-k">CGPA up to ${semLabel(S.upTo[p])}</div><div class="big">${f2(r.cgpa)}</div><div class="res-k">Class at this CGPA</div>${pill(cc)}</div>
-<div class="gv wv"><div class="res-k">${fin?'Final WGPA':'Weighted GPA (WGPA) so far'}</div><div class="mid">${f2(wg)}</div><div class="res-k">${fin?'Degree class':'Projected degree class'}</div>${pill(c)}</div>${why}
+  $('cgRes').innerHTML=r.cgpa==null?`<div class="res-k">Weighted GPA (WGPA)</div><div class="big">—</div><span class="pill">Enter a GPA to start</span>`:
+`<div class="gv"><div class="res-k">${fin?'Final WGPA':'Weighted GPA (WGPA) up to '+semLabel(S.upTo[p])}</div><div class="big">${f2(wg)}</div><div class="res-k">${fin?'Degree class':'Projected degree class'}</div>${pill(c)}
+<p class="why">Your degree class is decided by WGPA, which gives Years 1–4 weights of 10 / 20 / 30 / 40%.</p></div>
+<div class="gv wv"><div class="res-k">CGPA up to ${semLabel(S.upTo[p])}</div><div class="mid">${f2(r.cgpa)}</div><p class="why" style="margin-top:0">Every credit counts the same. Not used for the degree class.</p></div>
 <dl class="stats"><dt>GPA credits counted</dt><dd>${r.cr}</dd><dt>Years with data</dt><dd>${Object.keys(r.ygpa).length} of 4</dd></dl>`;
   // chart
   const thr=[[3.7,'3.70'],[3.3,'3.30'],[3.0,'3.00'],[2.0,'2.00']];
@@ -520,14 +587,12 @@ function renderCg(){
     `<div class="cols">${SEMS.map((s,i)=>{const g=r.sem[s];return `<div class="col${i>r.up?' out':''}"><i style="height:${g==null?0:g/4*100}%"></i>${g!=null?`<b style="bottom:${g/4*100}%">${f2(g)}</b>`:''}<span>Y${s[0]}S${s[2]}</span></div>`}).join('')}</div>`;
   $('years').innerHTML=[1,2,3,4].map(y=>{const g=r.ygpa[y],n=r.yr[y][2];
     return `<div class="yc"><h3>Year ${y} <span>${W[y]*100}%</span></h3><div>${f2(g)}</div><p>${n===2?'Complete':n===1?'1 of 2 semesters':'No data yet'}</p></div>`}).join('');
-  // forecast
-  const T=parseFloat(S.target),remW=1-r.doneW,tc=cls(T)[0];let h;
-  if(!r.complete.length)h=`<span>Finish at least one full year (both semesters) to get a forecast.</span><strong>${f2(T)}</strong><span>For now: hold an average of ${f2(T)} in every year to reach ${tc}.</span>`;
-  else if(remW<1e-9)h=`<span>All four years are in. Final WGPA</span><strong>${f2(r.done)}</strong><span>${r.done>=T-1e-9?`You reached ${tc}.`:`That is ${f2(T-r.done)} short of ${tc}.`}</span>`;
-  else{const need=(T-r.done)/remW,rest=[1,2,3,4].filter(y=>!r.complete.includes(y)).map(y=>'Year '+y).join(', ');
-    if(need>4+1e-9){$('fcOut').className='fcout bad';$('fcOut').innerHTML=`<span>${tc} is out of reach.</span><strong>${c2(need)} needed</strong><span>Even 4.00 in ${rest} gives at most ${f2(r.done+4*remW)}. Aim for the next class down.</span>`;return}
-    h=need<=0?`<span>${tc} is already secured by your completed years.</span><strong>Secured</strong><span>Any result in ${rest} keeps you there.</span>`
-      :`<span>Average needed in ${rest}</span><strong>${c2(need)}</strong><span>Keep at least this average in each remaining year to reach ${tc}.</span>`;}
+  // forecast: same model as the Target planner, without planned GPAs
+  const T=parseFloat(S.target),tc=cls(T)[0],m=planModel(true),need=m.needFor(T);let h;
+  if(need==null)h=`<span>All semesters are in. Final WGPA</span><strong>${f2(m.base)}</strong><span>${m.base>=T-1e-9?`You reached ${tc}.`:`That is ${c2(T-m.base)} short of ${tc}.`}</span>`;
+  else if(need>4+1e-9){$('fcOut').className='fcout bad';$('fcOut').innerHTML=`<span>${tc} is out of reach.</span><strong>${c2(need)} needed</strong><span>Even 4.00 in every remaining semester gives at most ${f2(m.best)}. Aim for the next class down.</span>`;return}
+  else h=need<=1e-9?`<span>${tc} is already secured by your results so far.</span><strong>Secured</strong><span>Any result in the remaining semesters keeps you there.</span>`
+      :`<span>GPA needed in each remaining semester</span><strong>${c2(need)}</strong><span>Keep at least this in every semester you have left to reach ${tc}. The Target planner tab breaks it down semester by semester.</span>`;
   $('fcOut').className='fcout';$('fcOut').innerHTML=h;
 }
 function renderCgAll(){renderCgTable();renderCg();mbar();save()}
@@ -538,19 +603,122 @@ $('target').onchange=e=>{S.target=e.target.value;renderCg();save()};
 $('cgFill').onclick=()=>{let n=0;SEMS.forEach(s=>{const rows=S.rows[S.prog][s];if(!rows)return;const g=calc(rows);if(g.gpa==null)return;const c=cgRow(s);c.gpa=ex(g.gpa);c.credits=g.gc;n++});renderCgAll();if(!n)alert('No graded semesters found in the Semester GPA tab yet.')};
 $('cgReset').onclick=()=>{if(!confirm('Clear all GPAs in this table?'))return;S.cg[S.prog]={};renderCgAll()};
 
+/* ---------- target planner ---------- */
+const CLS=[[3.7,'First Class','c1'],[3.3,'Second Upper','c2'],[3.0,'Second Lower','c3'],[2.0,'Pass','c4']];
+const LV=[[4,'A'],[3.7,'A-'],[3.3,'B+'],[3,'B'],[2.7,'B-'],[2.3,'C+'],[2,'C']];
+const pv=v=>{if(v===''||v==null)return null;const g=parseFloat(v);return g>=0&&g<=4?g:null};
+const shortSem=s=>`Y${s[0]} · S${s[2]}`;
+function planModel(noPlans){
+  const p=S.prog,plan=noPlans?{}:(S.plan[p]||(S.plan[p]={})),yc={};
+  SEMS.forEach(s=>{yc[s[0]]=(yc[s[0]]||0)+(parseFloat(cgRow(s).credits)||0)});
+  let done=0,doneE=0,fixed=0,fixedE=0,freeE=0;
+  const sems=SEMS.map(s=>{
+    const c=parseFloat(cgRow(s).credits)||0,y=+s[0],e=yc[y]?W[y]*c/yc[y]:0,act=pv(cgRow(s).gpa),pl=act==null?pv(plan[s]):null;
+    const kind=act!=null?'done':pl!=null?'plan':'free';
+    if(kind==='done'){done+=e*act;doneE+=e}else if(kind==='plan'){fixed+=e*pl;fixedE+=e}else freeE+=e;
+    return {s,c,e,act,pl,kind}});
+  return {sems,done,doneE,fixed,fixedE,freeE,base:done+fixed,best:done+fixed+4*freeE,pass:done+fixed+2*freeE,
+    needFor:T=>freeE>1e-9?(T-done-fixed)/freeE:null};
+}
+function pStatus(m,t){
+  const n=m.needFor(t);
+  if(n==null)return m.base>=t-1e-9?{v:'Reached',sub:`Final WGPA ${f2(m.base)}`}:{v:'Missed',sub:`Final WGPA ${f2(m.base)}`,bad:1};
+  if(n<=1e-9)return {v:'Secured',sub:'Guaranteed by your results and plans so far'};
+  if(n>4+1e-9)return {v:'Out of reach',sub:`Best possible WGPA is ${f2(m.best)}`,bad:1};
+  return {v:c2(n),sub:n<=2+1e-9?'A pass (C) in each remaining semester is enough':'Needed in each remaining semester'};
+}
+function gradeMix(g,C){
+  if(g==null)return '';
+  if(g>4+1e-9)return 'Not possible, even with A in every module';
+  if(g<=2+1e-9)return 'C or better in every module';
+  if(g>=4-1e-9)return 'A or A+ in every module';
+  for(let i=0;i<LV.length-1;i++){
+    const [u,un]=LV[i],[l,ln]=LV[i+1];
+    if(g<=u+1e-9&&g>l+1e-9){const k=Math.ceil((g-l)/(u-l)*C-1e-9);
+      return k>=C?`${un} or better in every module`:`About ${k} of ${C} credits at ${un} or better, the rest at ${ln}`}
+  }
+  return '';
+}
+function renderPlan(full){
+  const m=planModel(),T=parseFloat(S.ptarget),n=m.needFor(T),tc=(CLS.find(c=>c[0]===T)||CLS[0])[1];
+  $('pCards').innerHTML=CLS.map(([t,nm,k])=>{const st=pStatus(m,t);
+    return `<button class="pcard${t===T?' on':''}" data-t="${t}" aria-pressed="${t===T}"><span class="pill ${k}">${nm} · ${t.toFixed(2)}</span><b class="${st.bad?'badv':''}">${st.v}</b><small>${st.sub}</small></button>`}).join('');
+  $('pTitle').textContent=`Plan for ${tc}`;
+  $('pChartT').textContent=`Your path to ${tc}`;
+  if(full)$('pBody').innerHTML=m.sems.map(x=>`<tr data-s="${x.s}" id="pr-${x.s}">
+<td data-l="Semester">${shortSem(x.s)}<small>Year ${x.s[0]} = ${W[x.s[0]]*100}%</small></td>
+<td data-l="Credits">${x.c}</td>
+<td data-l="Share of WGPA">${(x.e*100).toFixed(1)}%<small>+0.10 GPA → +${(x.e*.1).toFixed(3)}</small></td>
+<td data-l="Your GPA / plan" id="pg-${x.s}"></td>
+<td data-l="Needed" class="nd" id="nd-${x.s}"></td>
+<td data-l="Grade mix" class="mx" id="mx-${x.s}"></td></tr>`).join('');
+  m.sems.forEach(x=>{
+    const g=$('pg-'+x.s),nd=$('nd-'+x.s),mx=$('mx-'+x.s);
+    $('pr-'+x.s).className=x.kind==='done'?'done':'';
+    if(x.kind==='done'){g.innerHTML=`<b>${f2(x.act)}</b> <span class="st">Done</span>`;nd.textContent='—';nd.className='nd';mx.textContent=''}
+    else{
+      if(full||!g.querySelector('input'))g.innerHTML=`<input id="pl-${x.s}" type="number" min="0" max="4" step="any" inputmode="decimal" placeholder="Plan" value="${esc(S.plan[S.prog][x.s]||'')}" aria-label="Planned GPA for ${semLabel(x.s)}">`;
+      if(x.kind==='plan'){nd.innerHTML='<span class="st p">Planned</span>';nd.className='nd';mx.textContent=gradeMix(x.pl,x.c)}
+      else if(n==null){nd.textContent='—';nd.className='nd';mx.textContent=''}
+      else if(n<=1e-9){nd.textContent='Secured';nd.className='nd';mx.textContent=''}
+      else{nd.textContent=n>4+1e-9?'Over 4.00':c2(n);nd.className='nd'+(n>4+1e-9?' badv':'');mx.textContent=gradeMix(Math.max(n,0),x.c)}
+    }
+  });
+  const sofar=m.doneE?m.done/m.doneE:null,open=m.freeE+m.fixedE;
+  $('pRes').innerHTML=`<div class="res-k">Needed for ${tc}</div>
+<div class="big">${n==null?(m.base>=T-1e-9?'Done':'—'):n<=1e-9?'Secured':n>4+1e-9?'—':c2(n)}</div>
+<span class="pill">${n==null?`Final WGPA ${f2(m.base)}`:n>4+1e-9?'Out of reach with this plan':n<=1e-9?'Already guaranteed':'In each remaining semester'}</span>
+<dl class="stats"><dt>WGPA from completed semesters</dt><dd>${f2(sofar)}</dd>
+<dt>Weight already completed</dt><dd>${Math.round(m.doneE*100)}%</dd>
+<dt>Weight still open</dt><dd>${Math.round(open*100)}%</dd>
+<dt>Best possible final WGPA</dt><dd>${f2(m.best)}</dd>
+<dt>Final WGPA if you get C (2.00) in the rest</dt><dd>${f2(m.pass)}</dd></dl>`;
+  drawPlan();mbar();save();
+}
+const pFig=$('pFig');
+function drawPlan(){
+  const W2=pFig.clientWidth,H=pFig.clientHeight;if(!W2||!H)return;
+  const m=planModel(),T=parseFloat(S.ptarget),n=m.needFor(T),narrow=W2<520;
+  const pts=m.sems.map(x=>({s:x.s,k:x.kind,v:x.kind==='done'?x.act:x.kind==='plan'?x.pl:(n!=null&&n>1e-9?Math.min(n,4):null),over:x.kind==='free'&&n>4+1e-9}));
+  const vals=pts.filter(p=>p.v!=null).map(p=>p.v).concat([T]);
+  const lo=Math.max(0,Math.floor((Math.min(...vals)-.3)*2)/2);
+  const L=34,R=14,Tp=22,B=30,X=i=>L+i*(W2-L-R)/7,Y=v=>Tp+(4-v)/(4-lo)*(H-Tp-B);
+  let g='';
+  for(let v=lo;v<=4+1e-9;v+=.5)g+=`<line x1="${L}" x2="${W2-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`;
+  g+=`<line x1="${L}" x2="${W2-R}" y1="${Y(T)}" y2="${Y(T)}" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W2-R}" y="${Y(T)-6}" text-anchor="end" style="fill:var(--bad)">Target ${T.toFixed(2)}</text>`;
+  const all=pts.map((p,i)=>p.v==null?null:[X(i),Y(p.v)]).filter(Boolean);
+  if(all.length>1)g+=`<polyline points="${all.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  const dn=pts.map((p,i)=>p.k==='done'?[X(i),Y(p.v)]:null).filter(Boolean);
+  if(dn.length>1)g+=`<polyline points="${dn.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3"/>`;
+  pts.forEach((p,i)=>{
+    g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${narrow?`${p.s[0]}.${p.s[2]}`:'Y'+p.s[0]+'S'+p.s[2]}</text>`;
+    if(p.v==null)return;
+    const col=p.over?'var(--bad)':'var(--acc)',fill=p.k==='done'?col:'var(--bg)';
+    g+=`<circle cx="${X(i)}" cy="${Y(p.v)}" r="5" fill="${fill}" stroke="${col}" stroke-width="2.5"/>`;
+    if(!narrow||p.k!=='free'||i===pts.findIndex(q=>q.k==='free'))g+=`<text class="v" x="${X(i)}" y="${Y(p.v)-11}" text-anchor="middle">${p.over?'4.00+':p.k==='free'?c2(p.v):f2(p.v)}</text>`;
+  });
+  pFig.innerHTML=`<svg role="img" aria-label="Semester GPAs, completed and needed">${g}</svg>`;
+}
+const pRO=new ResizeObserver(drawPlan);pRO.observe(pFig);
+$('pCards').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.ptarget=b.dataset.t;renderPlan(false)});
+$('pBody').addEventListener('input',e=>{const s=e.target.closest('tr')?.dataset.s;if(!s||!e.target.id.startsWith('pl-'))return;
+  const v=e.target.value;if(v==='')delete S.plan[S.prog][s];else S.plan[S.prog][s]=v;renderPlan(false)});
+$('pClear').onclick=()=>{S.plan[S.prog]={};renderPlan(true)};
+
 /* ---------- shell ---------- */
 function mbar(){
   let l,v;
   if(S.tab==='sem'){l=semLabel(S.sem[S.prog])+' GPA';v=calc(semRows()).gpa}
   else if(S.tab==='custom'){l='Custom GPA';v=calc(S.custom).gpa}
-  else{const r=cgCalc();l='CGPA · WGPA '+f2(r.wfull!=null?r.wfull:r.wnorm);v=r.cgpa}
+  else if(S.tab==='plan'){const m=planModel(),T=parseFloat(S.ptarget),st=pStatus(m,T);l=`${(CLS.find(c=>c[0]===T)||CLS[0])[1]} · needed each semester`;$('mbarL').textContent=l;$('mbarV').textContent=st.v;return}
+  else{const r=cgCalc();l='WGPA · CGPA '+f2(r.cgpa);v=r.wfull!=null?r.wfull:r.wnorm}
   $('mbarL').textContent=l;$('mbarV').textContent=f2(v);
 }
 function renderAll(){
   ['CS','CSE'].forEach(p=>$('p-'+p).setAttribute('aria-pressed',S.prog===p));
-  ['sem','custom','cgpa'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',S.tab===t);$('v-'+t).classList.toggle('on',S.tab===t)});
+  ['sem','custom','cgpa','plan'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',S.tab===t);$('v-'+t).classList.toggle('on',S.tab===t)});
   $('target').value=S.target;
-  renderSem(true);renderCus(true);renderCgAll();
+  renderSem(true);renderCus(true);renderCgAll();renderPlan(true);
 }
 document.querySelectorAll('[data-prog]').forEach(b=>b.onclick=()=>{S.prog=b.dataset.prog;renderAll()});
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;renderAll()});
