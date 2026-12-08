@@ -96,8 +96,10 @@ dd.badv{color:var(--bad)}
 .cgt td{padding:7px 8px;border-bottom:1px solid var(--line)}
 .cgt td:first-child{white-space:nowrap;font-weight:500}
 .cgt tr.out td{opacity:.4}
-.cgt input{max-width:110px}
+.cgt input{max-width:110px;min-width:68px}
+.cgt input[data-k=gpa]{min-width:76px}
 .cgt .w{color:var(--mute);font-size:13px;white-space:nowrap}
+.cgt .ls{display:none}
 .cgt tr.ys td{border-top:2px solid var(--line)}
 .link{border:0;background:none;color:var(--acc);font:600 13px Inter,sans-serif;cursor:pointer;padding:4px;white-space:nowrap}
 .upto{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
@@ -153,6 +155,14 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
 nav.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;overflow:visible}
 nav.tabs button{white-space:normal;padding:10px 4px;font-size:14px;line-height:1.2;text-align:center}
 .big{font-size:56px}
+.cgt{font-size:14px}
+.cgt th,.cgt td{padding-left:4px;padding-right:4px}
+.cgt td:first-child{white-space:normal}
+.cgt .lf{display:none}
+.cgt .ls{display:inline}
+.cgt .w{display:block;font-weight:400}
+.cgt input{padding:7px 6px}
+.cgt td:last-child:empty{display:none}
 }
 @media(max-width:380px){.hside{grid-template-columns:minmax(0,1fr)}.gbtn{justify-self:start}}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static}.fc{grid-template-columns:minmax(0,1fr)}}
@@ -485,7 +495,7 @@ function renderCgTable(){
   $('cgBody').innerHTML=SEMS.map((s,i)=>{
     const e=cgRow(s),rows=S.rows[p][s],g=rows?calc(rows):null;
     return `<tr data-s="${s}" class="${s[2]==='1'&&s!=='1-1'?'ys':''}${i>SEMS.indexOf(S.upTo[p])?' out':''}">
-<td>${semLabel(s)}${s[2]==='1'?` <span class="w">· Year ${s[0]} = ${W[s[0]]*100}%</span>`:''}</td>
+<td><span class="lf">${semLabel(s)}</span><span class="ls">Y${s[0]} · S${s[2]}</span>${s[2]==='1'?` <span class="w">· Year ${s[0]} = ${W[s[0]]*100}%</span>`:''}</td>
 <td><input id="cr-${s}" data-k="credits" type="number" min="0" step="1" inputmode="numeric" value="${esc(e.credits)}" aria-label="${semLabel(s)} credits"></td>
 <td><input id="gpa-${s}" data-k="gpa" type="number" min="0" max="4" step="0.01" inputmode="decimal" value="${esc(e.gpa)}" placeholder="0.00" aria-label="${semLabel(s)} GPA"></td>
 <td>${g&&g.gpa!=null?`<button class="link" data-use="${s}">Use ${f2(g.gpa)}</button>`:''}</td></tr>`}).join('');
