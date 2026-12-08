@@ -52,7 +52,7 @@ main{padding-top:24px;padding-bottom:72px}
 .chip span{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
 .chip[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
 .chip[aria-pressed=true] span{color:var(--lime)}
-.mhead,.mrow{display:grid;grid-template-columns:84px minmax(0,1fr) 64px 76px 78px 66px 70px 36px;gap:8px;align-items:center}
+.mhead,.mrow{display:grid;grid-template-columns:84px minmax(0,1fr) 64px 78px 88px 76px 36px;gap:8px;align-items:center}
 .mhead{font-size:13px;color:var(--mute);padding:0 6px 6px;border-bottom:1px solid var(--line)}
 .mrow{padding:8px 6px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
 .mrow.fail{border-left-color:var(--bad);background:var(--badbg)}
@@ -102,7 +102,7 @@ dd.badv{color:var(--bad)}
 .link{border:0;background:none;color:var(--acc);font:600 13px Inter,sans-serif;cursor:pointer;padding:4px;white-space:nowrap}
 .upto{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
 .upto select{width:auto}
-.chart{position:relative;height:260px;margin:8px 0 0 64px;border-bottom:1px solid var(--ink)}
+.chart{position:relative;height:260px;margin:32px 0 0 64px;border-bottom:1px solid var(--ink)}
 .cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 .col{position:relative}
 .col i{position:absolute;left:12%;right:12%;bottom:0;background:var(--acc);border-radius:6px 6px 0 0;transition:height .3s}
@@ -136,11 +136,30 @@ dialog::backdrop{background:rgba(0,20,15,.55)}
 .gt th,.gt td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .formula{font-variant-numeric:tabular-nums;background:var(--panel);border-radius:10px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding-top:16px;padding-bottom:24px}
+.gbtn{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:999px;cursor:pointer;min-height:44px;white-space:nowrap}
+.gbtn:hover{background:rgba(255,255,255,.1)}
+.hside{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.why{font-size:13px;color:var(--mute);margin:12px 0 0}
+.gv .pill{margin-top:4px}
+.wv{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.mid{font:700 40px/1 "Inter Tight",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:6px 0 10px}
+@media(max-width:600px){
+.hd{padding-top:20px;padding-bottom:16px;gap:14px}
+.hd h1{font-size:28px}
+.hd p{font-size:14px}
+.hside{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.seg{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:14px}
+.seg button{padding:8px 6px;font-size:14px;border-radius:10px;line-height:1.2}
+nav.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;overflow:visible}
+nav.tabs button{white-space:normal;padding:10px 4px;font-size:14px;line-height:1.2;text-align:center}
+.big{font-size:56px}
+}
+@media(max-width:380px){.hside{grid-template-columns:minmax(0,1fr)}.gbtn{justify-self:start}}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static}.fc{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
 .mhead{display:none}
-.mrow{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"code name name del" "cr mk gr gr" "ng rp rp rp";row-gap:8px}
-.mrow>.code{grid-area:code}.mrow>.name{grid-area:name}.mrow>.del{grid-area:del}.mrow>[data-f=credits]{grid-area:cr}.mrow>.marks{grid-area:mk}.mrow>[data-f=grade]{grid-area:gr}.mrow>.tng{grid-area:ng}.mrow>.trp{grid-area:rp}
+.mrow{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"code name name del" "cr gr gr gr" "ng rp rp rp";row-gap:8px}
+.mrow>.code{grid-area:code}.mrow>.name{grid-area:name}.mrow>.del{grid-area:del}.mrow>[data-f=credits]{grid-area:cr}.mrow>[data-f=grade]{grid-area:gr}.mrow>.tng{grid-area:ng}.mrow>.trp{grid-area:rp}
 .chips{grid-template-columns:repeat(2,minmax(0,1fr))}
 .years{grid-template-columns:repeat(2,minmax(0,1fr))}
 .chart{margin-left:40px;height:220px}
@@ -161,19 +180,20 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
         <h1>SLIIT CS &amp; CSE GPA Calculator</h1>
         <p>Semester GPA, CGPA and weighted GPA for BSc (Hons) Computer Science and Computer Systems Engineering. Unofficial student tool; your data stays in this browser.</p>
       </div>
-      <div><span class="prog-l" id="prog-l">Degree programme</span>
-        <div class="seg" role="group" aria-labelledby="prog-l">
-          <button id="p-CS" data-prog="CS">Computer Science</button>
-          <button id="p-CSE" data-prog="CSE">Comp. Systems Eng.</button>
+      <div class="hside">
+        <div><span class="prog-l" id="prog-l">Degree programme</span>
+          <div class="seg" role="group" aria-labelledby="prog-l">
+            <button id="p-CS" data-prog="CS">Computer Science</button>
+            <button id="p-CSE" data-prog="CSE">Comp. Systems Eng.</button>
+          </div>
         </div>
+        <button class="gbtn" id="openGuide">Grading guide</button>
       </div>
     </div>
     <nav class="tabs" role="tablist">
       <button role="tab" id="t-sem" data-tab="sem">Semester GPA</button>
       <button role="tab" id="t-custom" data-tab="custom">Custom GPA</button>
       <button role="tab" id="t-cgpa" data-tab="cgpa">CGPA &amp; WGPA</button>
-      <span class="sp"></span>
-      <button id="openGuide">Grading guide</button>
     </nav>
   </div>
 </header>
@@ -184,8 +204,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
     <div class="chips" id="chips"></div>
     <div class="grid">
       <div class="panel">
-        <div class="ph"><div><h2 id="semTitle">Year 1 · Semester 1</h2><p id="semSub">Pick a grade, or type your marks and the grade fills in.</p></div></div>
-        <div class="mhead"><span>Code</span><span>Module</span><span>Credits</span><span>Marks</span><span>Grade</span><span>Non-GPA</span><span>Repeat</span><span></span></div>
+        <div class="ph"><div><h2 id="semTitle">Year 1 · Semester 1</h2><p id="semSub">Pick a grade for each module you have results for.</p></div></div>
+        <div class="mhead"><span>Code</span><span>Module</span><span>Credits</span><span>Grade</span><span>Non-GPA</span><span>Repeat</span><span></span></div>
         <div id="semRows"></div>
         <p class="note" id="semNote" hidden></p>
         <div class="acts">
@@ -203,7 +223,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding
     <div class="grid">
       <div class="panel">
         <div class="ph"><div><h2>Custom GPA</h2><p>Add any modules you like: name, credits and result. Rows without a grade are ignored.</p></div></div>
-        <div class="mhead"><span>Code</span><span>Module</span><span>Credits</span><span>Marks</span><span>Grade</span><span>Non-GPA</span><span>Repeat</span><span></span></div>
+        <div class="mhead"><span>Code</span><span>Module</span><span>Credits</span><span>Grade</span><span>Non-GPA</span><span>Repeat</span><span></span></div>
         <div id="cusRows"></div>
         <div class="acts">
           <button class="btn pri" id="cusAdd">+ Add module</button>
@@ -337,7 +357,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const semRows=()=>{const p=S.prog,s=S.sem[p];if(!S.rows[p][s])S.rows[p][s]=CUR[p][s].map(rowOf);return S.rows[p][s]};
 const cgRow=s=>{const p=S.prog;if(!S.cg[p][s])S.cg[p][s]={credits:defCredits(p,s),gpa:''};return S.cg[p][s]};
 const markToGrade=m=>{for(const g of GRADES)if(m>=g[2])return g[0];return 'E'};
-const cls=g=>g==null?null:g>=3.7?['First Class','c1']:g>=3.3?['Second Class (Upper)','c2']:g>=3.0?['Second Class (Lower)','c3']:g>=2.0?['Pass','c4']:['Below pass','c5'];
+const cls=x=>{if(x==null||isNaN(x))return null;const g=Math.round(x*100+1e-9)/100;return g>=3.7?['First Class','c1']:g>=3.3?['Second Class (Upper)','c2']:g>=3.0?['Second Class (Lower)','c3']:g>=2.0?['Pass','c4']:['Below pass','c5']};
 const pointOf=r=>{let gp=GP[r.grade];if(r.repeat&&PASS.has(r.grade))gp=Math.min(gp,2);return gp};
 
 function calc(rows){
@@ -364,7 +384,6 @@ function rowHTML(r,i){
 <input class="code" data-f="code" value="${esc(r.code)}" placeholder="Code" aria-label="Module code">
 <input class="name" data-f="name" value="${esc(r.name)}" placeholder="${r.elective?'Elective':'Module name'}" aria-label="Module name" title="${esc(r.name)}${r.elective?' (elective)':''}">
 <select data-f="credits" aria-label="Credits">${cr.map(c=>`<option ${c==r.credits?'selected':''}>${c}</option>`).join('')}</select>
-<input class="marks" data-f="marks" type="number" min="0" max="100" step="any" inputmode="decimal" value="${esc(r.marks)}" placeholder="Marks" aria-label="Marks out of 100">
 <select data-f="grade" aria-label="Grade">${gradeOpts(r.grade)}</select>
 <label class="tog tng"><input type="checkbox" data-f="ngpa" ${r.ngpa?'checked':''}><span>Non-GPA</span></label>
 <label class="tog trp"><input type="checkbox" data-f="repeat" ${r.repeat?'checked':''}><span>Repeat</span></label>
@@ -385,12 +404,7 @@ function onRow(ev,box,getRows,after){
   if(el.type==='checkbox')r[f]=el.checked;
   else if(f==='credits')r[f]=+el.value;
   else r[f]=el.value;
-  if(f==='marks'){
-    const v=parseFloat(el.value);
-    if(el.value!==''&&!isNaN(v)){const m=Math.max(0,Math.min(100,v));r.grade=markToGrade(m);rowEl.querySelector('[data-f=grade]').value=r.grade}
-  }
   if(f==='grade'){
-    if(r.marks!==''&&markToGrade(parseFloat(r.marks))!==r.grade){r.marks='';rowEl.querySelector('.marks').value=''}
     if((r.grade==='P'||r.grade==='F')&&!r.ngpa){r.ngpa=true;rowEl.querySelector('[data-f=ngpa]').checked=true}
   }
   rowEl.classList.toggle('fail',!!r.grade&&!PASS.has(r.grade));
@@ -398,15 +412,13 @@ function onRow(ev,box,getRows,after){
 }
 
 function resultHTML(res,rows,title,btn){
-  const c=cls(res.gpa);
   const bars=rows.filter(r=>r.grade).map(r=>{
     const n=r.ngpa||r.grade==='P'||r.grade==='F',gp=n?null:pointOf(r),f=!PASS.has(r.grade);
     return `<div class="bar${f?' f':''}${n?' n':''}"><s>${esc(r.code||r.name.slice(0,8)||'Module')}</s><i style="width:${n?100:Math.max(2,gp/4*100)}%"></i><em>${n?(r.grade==='F'?'Fail':'Pass'):esc(r.grade)}</em></div>`}).join('');
   return `<div class="res-k">${esc(title)}</div>
 <div class="big">${f2(res.gpa)}</div>
-${c?`<span class="pill ${c[1]}">${c[0]}</span>`:'<span class="pill">Add grades to see your GPA</span>'}${res.dean?'<span class="dean">Dean’s List</span>':''}
-<dl class="stats"><dt>GPA credits</dt><dd>${res.gc}</dd><dt>Quality points</dt><dd>${f2(res.pts)}</dd><dt>Non-GPA credits</dt><dd>${res.ng}</dd><dt>Credits earned</dt><dd>${res.earned}</dd><dt>Failed credits (repeat)</dt><dd class="${res.failed?'badv':''}">${res.failed}</dd></dl>
-${res.gc?`<p class="sum">${f2(res.pts)} quality points ÷ ${res.gc} credits = ${f2(res.gpa)}</p>`:''}
+${res.gpa==null?'<span class="pill">Add grades to see your GPA</span>':''}${res.dean?'<span class="dean" style="margin-left:0">Dean’s List</span>':''}
+<dl class="stats"><dt>GPA credits</dt><dd>${res.gc}</dd><dt>Non-GPA credits</dt><dd>${res.ng}</dd><dt>Credits earned</dt><dd>${res.earned}</dd><dt>Failed credits (repeat)</dt><dd class="${res.failed?'badv':''}">${res.failed}</dd></dl>
 ${bars?`<div class="bars">${bars}</div>`:''}
 ${btn||''}`;
 }
@@ -479,21 +491,21 @@ function renderCgTable(){
 <td>${g&&g.gpa!=null?`<button class="link" data-use="${s}">Use ${f2(g.gpa)}</button>`:''}</td></tr>`}).join('');
 }
 function renderCg(){
-  const r=cgCalc(),p=S.prog,c=cls(r.wnorm);
-  $('cgRes').innerHTML=`<div class="res-k">CGPA up to ${semLabel(S.upTo[p])}</div>
-<div class="big">${f2(r.cgpa)}</div>
-<dl class="stats" style="margin-top:4px"><dt>${r.wfull!=null?'Final WGPA':'Current WGPA (normalised)'}</dt><dd style="font-size:20px">${f2(r.wfull!=null?r.wfull:r.wnorm)}</dd></dl>
-<p style="margin:10px 0 0">${c?`<span class="pill ${c[1]}">${c[0]}</span>`:'<span class="pill">Enter a GPA to start</span>'}</p>
-<dl class="stats"><dt>GPA credits counted</dt><dd>${r.cr}</dd><dt>Quality points</dt><dd>${f2(r.pts)}</dd><dt>Years with data</dt><dd>${Object.keys(r.ygpa).length} of 4</dd></dl>
-${r.cr?`<p class="sum">CGPA = ${f2(r.pts)} ÷ ${r.cr} = ${f2(r.cgpa)}</p>`:''}
-${r.wt?`<p class="sum">WGPA = (${[1,2,3,4].filter(y=>r.ygpa[y]!=null).map(y=>`${W[y].toFixed(1)}×${f2(r.ygpa[y])}`).join(' + ')})${r.wfull!=null?'':` ÷ ${r.wt.toFixed(1)}`} = ${f2(r.wfull!=null?r.wfull:r.wnorm)}</p>`:''}`;
+  const r=cgCalc(),p=S.prog,wg=r.wfull!=null?r.wfull:r.wnorm,c=cls(wg),cc=cls(r.cgpa);
+  const fin=r.wfull!=null;
+  const why=c&&cc&&c[0]!==cc[0]?`<p class="why">The two classes differ because WGPA gives later years more weight (10/20/30/40%), while CGPA counts every credit the same. Your final class is decided by WGPA after Year 4.</p>`:'';
+  const pill=k=>k?`<span class="pill ${k[1]}">${k[0]}</span>`:'';
+  $('cgRes').innerHTML=r.cgpa==null?`<div class="res-k">CGPA up to ${semLabel(S.upTo[p])}</div><div class="big">—</div><span class="pill">Enter a GPA to start</span>`:
+`<div class="gv"><div class="res-k">CGPA up to ${semLabel(S.upTo[p])}</div><div class="big">${f2(r.cgpa)}</div><div class="res-k">Class at this CGPA</div>${pill(cc)}</div>
+<div class="gv wv"><div class="res-k">${fin?'Final WGPA':'Weighted GPA (WGPA) so far'}</div><div class="mid">${f2(wg)}</div><div class="res-k">${fin?'Degree class':'Projected degree class'}</div>${pill(c)}</div>${why}
+<dl class="stats"><dt>GPA credits counted</dt><dd>${r.cr}</dd><dt>Years with data</dt><dd>${Object.keys(r.ygpa).length} of 4</dd></dl>`;
   // chart
   const thr=[[3.7,'3.70'],[3.3,'3.30'],[3.0,'3.00'],[2.0,'2.00']];
   $('chart').innerHTML=thr.map(t=>`<div class="thr" style="bottom:${t[0]/4*100}%"><span>${t[1]}</span></div>`).join('')+
     (r.cgpa!=null?`<div class="thr cg" style="bottom:${r.cgpa/4*100}%"><span>${f2(r.cgpa)}</span></div>`:'')+
     `<div class="cols">${SEMS.map((s,i)=>{const g=r.sem[s];return `<div class="col${i>r.up?' out':''}"><i style="height:${g==null?0:g/4*100}%"></i>${g!=null?`<b style="bottom:${g/4*100}%">${f2(g)}</b>`:''}<span>Y${s[0]}S${s[2]}</span></div>`}).join('')}</div>`;
   $('years').innerHTML=[1,2,3,4].map(y=>{const g=r.ygpa[y],n=r.yr[y][2];
-    return `<div class="yc"><h3>Year ${y} <span>${W[y]*100}%</span></h3><div>${f2(g)}</div><p>${n===2?'Complete':n===1?'1 of 2 semesters':'No data yet'}${g!=null?` · adds ${(W[y]*g).toFixed(2)}`:''}</p></div>`}).join('');
+    return `<div class="yc"><h3>Year ${y} <span>${W[y]*100}%</span></h3><div>${f2(g)}</div><p>${n===2?'Complete':n===1?'1 of 2 semesters':'No data yet'}</p></div>`}).join('');
   // forecast
   const T=parseFloat(S.target),remW=1-r.doneW,tc=cls(T)[0];let h;
   if(!r.complete.length)h=`<span>Finish at least one full year (both semesters) to get a forecast.</span><strong>${f2(T)}</strong><span>For now: hold an average of ${f2(T)} in every year to reach ${tc}.</span>`;
@@ -501,7 +513,7 @@ ${r.wt?`<p class="sum">WGPA = (${[1,2,3,4].filter(y=>r.ygpa[y]!=null).map(y=>`${
   else{const need=(T-r.done)/remW,rest=[1,2,3,4].filter(y=>!r.complete.includes(y)).map(y=>'Year '+y).join(', ');
     if(need>4+1e-9){$('fcOut').className='fcout bad';$('fcOut').innerHTML=`<span>${tc} is out of reach.</span><strong>${f2(need)} needed</strong><span>Even 4.00 in ${rest} gives at most ${f2(r.done+4*remW)}. Aim for the next class down.</span>`;return}
     h=need<=0?`<span>${tc} is already secured by your completed years.</span><strong>Secured</strong><span>Any result in ${rest} keeps you there.</span>`
-      :`<span>Average needed in ${rest}</span><strong>${f2(need)}</strong><span>Completed years give ${f2(r.done)} of the ${f2(T)} target; the remaining ${Math.round(remW*100)}% of weight must supply the rest.</span>`;}
+      :`<span>Average needed in ${rest}</span><strong>${f2(need)}</strong><span>Keep at least this average in each remaining year to reach ${tc}.</span>`;}
   $('fcOut').className='fcout';$('fcOut').innerHTML=h;
 }
 function renderCgAll(){renderCgTable();renderCg();mbar();save()}

@@ -4,7 +4,7 @@ An unofficial, single-page GPA calculator for **BSc (Hons) Computer Science** an
 
 ## Features
 
-- **Semester GPA**: pick a semester and the modules and credits for that programme are prefilled. Choose a grade, or type marks (0–100) and the grade is chosen for you. Non-GPA and repeat (capped at C / 2.0) toggles, a Dean's List badge, and failed-credit tracking.
+- **Semester GPA**: pick a semester and the modules and credits for that programme are prefilled. Non-GPA and repeat (capped at C / 2.0) toggles, a Dean's List badge, and failed-credit tracking.
 - **Custom GPA**: add or remove any number of modules with their name, credits and result.
 - **CGPA & WGPA**: enter past semester GPAs, choose the semester to calculate up to, and get CGPA, the 10 / 20 / 30 / 40 weighted GPA (normalised while in progress), the class of degree, and the average GPA needed in the remaining years for a target class.
 - Export / import your data as JSON, and print or save as PDF.
