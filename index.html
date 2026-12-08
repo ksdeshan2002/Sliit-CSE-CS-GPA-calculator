@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS & CSE GPA Calculator</title>
+<meta name="claude:search" content="An unofficial GPA calculator for SLIIT Computer Science and Computer Systems Engineering students. Pick a semester to grade its preset modules, build a custom module list, or enter past semester GPAs to get CGPA, the 10/20/30/40 weighted GPA, the class of degree and the GPA needed for a target class. Clean green-and-white grade sheet with a live result panel and a semester bar chart.">
+<meta name="description" content="Unofficial SGPA, CGPA and WGPA calculator for SLIIT BSc (Hons) Computer Science and Computer Systems Engineering students.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for students: tidy, exact, calm
+   IDEA a printed grade sheet / transcript: ruled module rows, a results box at the side
+   PICTURE the live result: big GPA figure with each module's grade point drawn as a bar; on CGPA, an 8-semester bar chart with class thresholds
+   COLOUR white ground, deep green band #00463c, lime #c8f169 on green, coral for fails
+   TYPE Inter Tight 700 display + Inter text
+   LAYOUT green header with programme switch and tabs; editor left, sticky result right; phone stacks with a slim sticky result bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1412);--ink:light-dark(#14201c,#e6eeea);--mute:light-dark(#5b6b65,#9fb0a9);--line:light-dark(#dfe6e3,#24302c);--panel:light-dark(#f4f8f6,#131d1a);--band:#00463c;--bandink:#ffffff;--lime:#c8f169;--acc:light-dark(#00634f,#7fd6b5);--accbg:light-dark(#e2f1ea,#16302a);--bad:light-dark(#c8402c,#ff8a73);--badbg:light-dark(#fdeae6,#3a1d18);--field:light-dark(#ffffff,#0f1816)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+.pad{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:var(--bandink)}
+.hd{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-top:28px;padding-bottom:20px}
+.hd h1{font-size:clamp(30px,4.4vw,48px)}
+.hd p{margin:8px 0 0;color:#cfe3dc;font-size:15px;max-width:60ch}
+.seg{display:inline-flex;background:rgba(255,255,255,.1);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:#fff;font:600 15px Inter,sans-serif;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--lime);color:#0b2a23}
+.prog-l{display:block;font-size:13px;color:#cfe3dc;margin-bottom:6px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{border:0;background:transparent;color:#cfe3dc;font:600 15px Inter,sans-serif;padding:12px 16px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav.tabs button:hover{color:#fff}
+nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav.tabs .sp{flex:1}
+main{padding-top:24px;padding-bottom:72px}
+.view{display:none}
+.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:18px}
+.ph{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ph h2{font-size:24px}
+.ph p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;font:500 14px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:48px}
+.chip b{font-weight:600}
+.chip span{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.chip[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.chip[aria-pressed=true] span{color:var(--lime)}
+.mhead,.mrow{display:grid;grid-template-columns:84px minmax(0,1fr) 64px 76px 78px 66px 70px 36px;gap:8px;align-items:center}
+.mhead{font-size:13px;color:var(--mute);padding:0 6px 6px;border-bottom:1px solid var(--line)}
+.mrow{padding:8px 6px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
+.mrow.fail{border-left-color:var(--bad);background:var(--badbg)}
+.mrow.el .code::after{content:""}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:7px 8px;width:100%;min-height:38px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.code{font-size:14px;font-variant-numeric:tabular-nums}
+.tog{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.tog input{width:18px;height:18px;min-height:0;accent-color:var(--band)}
+.del{border:0;background:transparent;color:var(--mute);font-size:22px;line-height:1;cursor:pointer;border-radius:8px;width:36px;height:36px}
+.del:hover{background:var(--badbg);color:var(--bad)}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);background:var(--accbg);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.note{font-size:14px;color:var(--mute);background:var(--panel);border-radius:10px;padding:10px 12px;margin:12px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:10px;cursor:pointer;min-height:42px}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--band);border-color:var(--band);color:#fff}
+.btn.pri:hover{background:#00594c}
+.btn.warn:hover{border-color:var(--bad);color:var(--bad)}
+.res{position:sticky;top:16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);padding:20px}
+.res-k{font-size:14px;color:var(--mute);font-weight:500}
+.big{font:700 clamp(56px,7vw,80px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:6px 0 10px}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--line);color:var(--ink)}
+.pill.c1{background:#c8f169;color:#0b2a23}.pill.c2{background:#bfe6d6;color:#0b2a23}.pill.c3{background:#d9e4ef;color:#13253a}.pill.c4{background:#f3e2b8;color:#3a2a06}.pill.c5{background:#f7c9bf;color:#4a130a}
+.dean{display:inline-block;margin-left:6px;font-size:13px;font-weight:600;border-radius:999px;padding:4px 10px;background:var(--band);color:var(--lime)}
+dl.stats{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:16px 0 0;font-size:14px}
+dl.stats dt{color:var(--mute)}
+dl.stats dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+dd.badv{color:var(--bad)}
+.sum{font-size:13px;color:var(--mute);margin:12px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bars{margin-top:16px;display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:13px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--acc)}
+.bar.f i{background:var(--bad)}
+.bar.n i{background:var(--line)}
+.bar s{text-decoration:none;color:var(--mute);font-variant-numeric:tabular-nums}
+.bar em{font-style:normal;font-weight:600;text-align:right}
+.res .btn{width:100%;margin-top:16px}
+.cgt{width:100%;border-collapse:collapse;font-size:15px}
+.cgt th{font-size:13px;color:var(--mute);font-weight:500;text-align:left;padding:0 8px 8px;border-bottom:1px solid var(--line)}
+.cgt td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.cgt td:first-child{white-space:nowrap;font-weight:500}
+.cgt tr.out td{opacity:.4}
+.cgt input{max-width:110px}
+.cgt .w{color:var(--mute);font-size:13px;white-space:nowrap}
+.cgt tr.ys td{border-top:2px solid var(--line)}
+.link{border:0;background:none;color:var(--acc);font:600 13px Inter,sans-serif;cursor:pointer;padding:4px;white-space:nowrap}
+.upto{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.upto select{width:auto}
+.chart{position:relative;height:260px;margin:8px 0 0 64px;border-bottom:1px solid var(--ink)}
+.cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.col{position:relative}
+.col i{position:absolute;left:12%;right:12%;bottom:0;background:var(--acc);border-radius:6px 6px 0 0;transition:height .3s}
+.col.out i{background:var(--line)}
+.col b{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;transform:translateY(-120%)}
+.col span{position:absolute;left:0;right:0;top:100%;text-align:center;font-size:13px;color:var(--mute);padding-top:6px}
+.thr{position:absolute;left:-64px;right:0;border-top:1px dashed var(--line);font-size:12px;color:var(--mute)}
+.thr span{position:absolute;left:0;transform:translateY(-55%);background:var(--bg);padding-right:6px}
+.thr.cg{border-top:2px solid var(--bad);z-index:2}
+.thr.cg span{color:var(--bad);font-weight:600}
+.years{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:44px}
+.yc{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.yc h3{font-size:16px;display:flex;justify-content:space-between}
+.yc h3 span{color:var(--mute);font:500 13px Inter,sans-serif}
+.yc div{font:700 30px/1.1 "Inter Tight",sans-serif;margin-top:6px;font-variant-numeric:tabular-nums}
+.yc p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.sec{margin-top:24px}
+.fc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:center}
+.fcout{font-size:16px;background:var(--panel);border-radius:12px;padding:16px}
+.fcout strong{font:700 34px/1.1 "Inter Tight",sans-serif;display:block;margin:4px 0}
+.fcout.bad strong{color:var(--bad)}
+.mbar{display:none}
+dialog{border:0;border-radius:16px;padding:0;max-width:760px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,20,15,.55)}
+.dg{padding:24px}
+.dg h2{font-size:28px;margin-bottom:8px}
+.dg h3{font-size:18px;margin:20px 0 8px}
+.dg p,.dg li{font-size:15px}
+.scroll{overflow-x:auto}
+.gt{border-collapse:collapse;width:100%;font-size:14px}
+.gt th,.gt td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.formula{font-variant-numeric:tabular-nums;background:var(--panel);border-radius:10px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding-top:16px;padding-bottom:24px}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static}.fc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+.mhead{display:none}
+.mrow{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"code name name del" "cr mk gr gr" "ng rp rp rp";row-gap:8px}
+.mrow>.code{grid-area:code}.mrow>.name{grid-area:name}.mrow>.del{grid-area:del}.mrow>[data-f=credits]{grid-area:cr}.mrow>.marks{grid-area:mk}.mrow>[data-f=grade]{grid-area:gr}.mrow>.tng{grid-area:ng}.mrow>.trp{grid-area:rp}
+.chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+.years{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chart{margin-left:40px;height:220px}
+.thr{left:-40px}
+.col b{font-size:12px}
+.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--band);color:#fff;padding:10px 16px;justify-content:space-between;align-items:center;font-size:14px}
+.mbar b{font:700 24px "Inter Tight",sans-serif;color:var(--lime)}
+}
+@media print{header nav,.acts,.res .btn,.mbar,.del,footer,.chips,.link,.fcwrap{display:none!important}header{background:none;color:#000}.hd p{color:#333}body{background:#fff;color:#000}.res{position:static}}
+@media(prefers-reduced-motion:reduce){.col i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap pad">
+    <div class="hd">
+      <div>
+        <h1>SLIIT CS &amp; CSE GPA Calculator</h1>
+        <p>Semester GPA, CGPA and weighted GPA for BSc (Hons) Computer Science and Computer Systems Engineering. Unofficial student tool; your data stays in this browser.</p>
+      </div>
+      <div><span class="prog-l" id="prog-l">Degree programme</span>
+        <div class="seg" role="group" aria-labelledby="prog-l">
+          <button id="p-CS" data-prog="CS">Computer Science</button>
+          <button id="p-CSE" data-prog="CSE">Comp. Systems Eng.</button>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="t-sem" data-tab="sem">Semester GPA</button>
+      <button role="tab" id="t-custom" data-tab="custom">Custom GPA</button>
+      <button role="tab" id="t-cgpa" data-tab="cgpa">CGPA &amp; WGPA</button>
+      <span class="sp"></span>
+      <button id="openGuide">Grading guide</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap pad">
+  <!-- SEMESTER -->
+  <section class="view" id="v-sem">
+    <div class="chips" id="chips"></div>
+    <div class="grid">
+      <div class="panel">
+        <div class="ph"><div><h2 id="semTitle">Year 1 · Semester 1</h2><p id="semSub">Pick a grade, or type your marks and the grade fills in.</p></div></div>
+        <div class="mhead"><span>Code</span><span>Module</span><span>Credits</span><span>Marks</span><span>Grade</span><span>Non-GPA</span><span>Repeat</span><span></span></div>
+        <div id="semRows"></div>
+        <p class="note" id="semNote" hidden></p>
+        <div class="acts">
+          <button class="btn" id="semAdd">+ Add module</button>
+          <button class="btn" id="semClear">Clear grades</button>
+          <button class="btn warn" id="semReset">Reset semester</button>
+        </div>
+      </div>
+      <aside class="res" id="semRes"></aside>
+    </div>
+  </section>
+
+  <!-- CUSTOM -->
+  <section class="view" id="v-custom">
+    <div class="grid">
+      <div class="panel">
+        <div class="ph"><div><h2>Custom GPA</h2><p>Add any modules you like: name, credits and result. Rows without a grade are ignored.</p></div></div>
+        <div class="mhead"><span>Code</span><span>Module</span><span>Credits</span><span>Marks</span><span>Grade</span><span>Non-GPA</span><span>Repeat</span><span></span></div>
+        <div id="cusRows"></div>
+        <div class="acts">
+          <button class="btn pri" id="cusAdd">+ Add module</button>
+          <button class="btn warn" id="cusReset">Clear all</button>
+        </div>
+      </div>
+      <aside class="res" id="cusRes"></aside>
+    </div>
+  </section>
+
+  <!-- CGPA -->
+  <section class="view" id="v-cgpa">
+    <div class="grid">
+      <div class="panel">
+        <div class="ph">
+          <div><h2>Your semester GPAs</h2><p>Enter the GPA of each semester you have finished. Credits are prefilled from the curriculum; change them if yours differ.</p></div>
+        </div>
+        <div class="ph">
+          <label class="upto" for="upTo">Calculate up to <select id="upTo"></select></label>
+          <button class="btn" id="cgFill">Fill from Semester GPA tab</button>
+        </div>
+        <div class="scroll"><table class="cgt"><thead><tr><th>Semester</th><th>GPA credits</th><th>GPA</th><th></th></tr></thead><tbody id="cgBody"></tbody></table></div>
+        <div class="acts"><button class="btn warn" id="cgReset">Clear GPAs</button></div>
+      </div>
+      <aside class="res" id="cgRes"></aside>
+    </div>
+
+    <div class="panel sec">
+      <div class="ph"><div><h2>Semester by semester</h2><p>Bars show each semester GPA; the red line is your CGPA. Faded bars are past your “calculate up to” point.</p></div></div>
+      <div class="chart" id="chart"></div>
+      <div class="years" id="years"></div>
+    </div>
+
+    <div class="panel sec fcwrap">
+      <div class="fc">
+        <div>
+          <h2>What do I need?</h2>
+          <p style="color:var(--mute);font-size:14px;margin:6px 0 14px">Using the 10 / 20 / 30 / 40 year weights and the years you have fully completed, this finds the average GPA you need in every remaining year.</p>
+          <label for="target" style="font-size:14px;color:var(--mute)">Target class</label>
+          <select id="target">
+            <option value="3.7">First Class (3.70)</option>
+            <option value="3.3">Second Class Upper (3.30)</option>
+            <option value="3.0">Second Class Lower (3.00)</option>
+            <option value="2.0">Pass (2.00)</option>
+          </select>
+        </div>
+        <div class="fcout" id="fcOut"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap pad">
+  <div class="acts" style="margin:0 0 12px">
+    <button class="btn" id="exp">Export JSON</button>
+    <button class="btn" id="imp">Import JSON</button>
+    <button class="btn" id="prt">Print / Save PDF</button>
+    <input type="file" id="impFile" accept="application/json,.json" hidden>
+  </div>
+  Unofficial calculator built by students. Module lists come from the faculty programme brochures; electives change year to year. Always check your results with the official academic regulations.
+</footer>
+
+<div class="mbar" id="mbar"><span id="mbarL">Semester GPA</span><b id="mbarV">—</b></div>
+
+<dialog id="guide">
+  <div class="dg">
+    <div class="ph"><h2>CS &amp; CSE grading guide</h2><button class="btn" id="closeGuide">Close</button></div>
+    <h3>Grade scale</h3>
+    <div class="scroll"><table class="gt"><thead><tr><th>Grade</th><th>Marks</th><th>Grade point</th><th>Status</th></tr></thead><tbody id="gtBody"></tbody></table></div>
+    <h3>Formulas</h3>
+    <p class="formula">SGPA = Σ(credits × grade point) ÷ Σ GPA credits in the semester</p>
+    <p class="formula">CGPA = the same sum over every completed semester (each credit counts equally)</p>
+    <p class="formula">YGPA = credit-weighted GPA of the two semesters in a year</p>
+    <p class="formula">WGPA = 0.10·Y1 + 0.20·Y2 + 0.30·Y3 + 0.40·Y4</p>
+    <p>Part way through the degree, the calculator shows a normalised WGPA: the weighted sum of the years you have so far divided by the sum of their weights. With Years 1 and 2 only, that is (0.10·Y1 + 0.20·Y2) ÷ 0.30.</p>
+    <h3>CGPA vs WGPA</h3>
+    <p>CGPA treats every credit the same. WGPA gives later years more weight, so a strong Year 3 and Year 4 lift the final class more than Year 1.</p>
+    <h3>Class of degree (by WGPA)</h3>
+    <ul><li>First Class: 3.70 – 4.00</li><li>Second Class (Upper Division): 3.30 – 3.69</li><li>Second Class (Lower Division): 3.00 – 3.29</li><li>Pass: 2.00 – 2.99</li><li>Below 2.00: below pass</li></ul>
+    <p>A semester earns the Dean's List badge when its SGPA is 3.70 or more and every module is passed (C or above).</p>
+    <h3>Repeats and non-GPA modules</h3>
+    <p>Tick <b>Repeat</b> for a module you are repeating: a pass is capped at C (2.0). Grades below C are fails and must be repeated. Tick <b>Non-GPA</b> for pass/fail modules such as Industry Training: they count toward earned credits but not toward the GPA.</p>
+  </div>
+</dialog>
+
+<script>
+{
+const GRADES=[['A+',4,90,'Pass (distinction)'],['A',4,80,'Pass'],['A-',3.7,75,'Pass'],['B+',3.3,70,'Pass'],['B',3,65,'Pass'],['B-',2.7,60,'Pass'],['C+',2.3,55,'Pass'],['C',2,45,'Minimum pass'],['C-',1.7,40,'Fail, repeat'],['D+',1.3,35,'Fail, repeat'],['D',1,30,'Fail, repeat'],['E',0,0,'Fail, repeat']];
+const GP={};GRADES.forEach(g=>GP[g[0]]=g[1]);
+const PASS=new Set(['A+','A','A-','B+','B','B-','C+','C','P']);
+const CREDITS=[1,2,3,4,6,8];
+const SEMS=['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'];
+const W={1:.1,2:.2,3:.3,4:.4};
+const PNAME={CS:'Computer Science',CSE:'Computer Systems Engineering'};
+const M=(code,name,credits,o)=>Object.assign({code,name,credits},o||{});
+const E={elective:true};
+const Y1={'1-1':[M('SE1012','Programming Methodology',3),M('IE1004','Computational Thinking',4),M('IE1014','Engineering Mathematics - I',3),M('SE1022','Discrete Mathematics',3),M('SE1032','Communication Skills',3)],
+'1-2':[M('IE1024','Computer Organization and Architecture',3),M('IE1034','Engineering Mathematics - II',3),M('IE1044','Digital Electronics',3),M('SE1042','English for Academic Purposes',3),M('SE1052','Data Structures and Algorithms',4)]};
+const CUR={
+CS:Object.assign({},Y1,{
+'2-1':[M('IE2004','Computer Networks',3),M('SE2012','Object Oriented Analysis and Design',4),M('SE2022','Design and Analysis of Algorithms',3),M('SE2032','Database Management Systems',3),M('IE2024','Probability and Statistics',3)],
+'2-2':[M('SE2042','Operating Systems',3),M('SE2052','Programming Paradigms',4),M('SE2062','Distributed Systems',3),M('SE2072','Software Engineering',3),M('SE2082','Human Computer Interaction',3)],
+'3-1':[M('SE3022','Case Study Project',3),M('SE3032','Graphics and Visualization',3),M('SE3112','Advanced Software Engineering',3),M('IE3014','Professional Skills',3),M('SE3062','Intelligent Systems',3),M('SE3082','Parallel Computing',3)],
+'3-2':[M('SE3012','Industry Economics and Management',3),M('SE3092','Platform Based Development',3),M('SE3102','Research Methods',2),M('SE3072','Industry Training',6,{ngpa:true})],
+'4-1':[M('SE4012','Research Project',4),M('SE4022','Machine Learning',3),M('SE4032','Advanced Mathematics',3),M('IE4054','Information Security',4),M('SE4042','Modelling and Simulation of Sciences',4)],
+'4-2':[M('SE4012','Research Project',8),M('SE4052','Compiler Construction',3,E),M('SE4062','Image Processing and Computer Vision',3,E),M('SE4072','Deep Learning',3,E),M('IE4094','Robotics',3,E)]}),
+CSE:Object.assign({},Y1,{
+'2-1':[M('IE2004','Computer Networks',3),M('SE2012','Object Oriented Analysis and Design',4),M('IE2014','Circuit Theory',3),M('IE2024','Probability & Statistics',3),M('SE2032','Database Management Systems',3)],
+'2-2':[M('IE2034','Analog Electronics',3),M('IE2044','System Modelling and Prototyping',3),M('IE2064','Advanced Computer Organization & Architecture',4),M('IE2074','Control Theory',3),M('IE2084','Communication Technologies',3)],
+'3-1':[M('IE3004','Digital Systems Design',3),M('IE3014','Professional Skills',3),M('IE3034','Control Systems Engineering',4),M('IE3054','Digital Signal Processing',3),M('IE3064','Embedded Systems Engineering',4)],
+'3-2':[M('IE3044','Design Project',3),M('SE3012','Industrial Economics and Management',3),M('IE3024','Advance Mathematics',3),M('SE3072','Industrial Training',6,{ngpa:true})],
+'4-1':[M('IE4004','Research Project',4),M('IE4054','Information Security',4),M('SE4022','Machine Learning',3,E),M('IE4044','Biologically Inspired Systems',3,E),M('IE4034','Real Time Operating Systems',3,E),M('IE4014','Parallel & Distributed Computing',3,E),M('IE4104','Advanced Software Engineering',3,E),M('IE4114','Intelligent Systems',3,E)],
+'4-2':[M('IE4004','Research Project',8),M('IE4064','Instrumentation and Control',3,E),M('IE4074','Interactive System Design',3,E),M('IE4084','Virtualization & Cloud Computing Technologies',3,E),M('IE4094','Robotics',3,E),M('SE4062','Image Processing and Computer Vision',3,E),M('SE4072','Deep Learning',3,E)]})};
+const ELN={CS:{'4-2':2},CSE:{'4-1':3,'4-2':2}};
+const ENOTE={CS:{'4-2':'Elective semester: give grades only to the electives you took and leave the rest blank.','3-2':'Industry Training is marked non-GPA: it adds earned credits but does not change the GPA.'},
+CSE:{'4-1':'Select 3 electives: give grades only to the electives you took and leave the rest blank.','4-2':'Elective semester: give grades only to the electives you took and leave the rest blank.','3-2':'Industrial Training is marked non-GPA: it adds earned credits but does not change the GPA.'}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=n=>n==null||isNaN(n)?'—':(Math.round(n*100+1e-9)/100).toFixed(2);
+const semLabel=s=>`Year ${s[0]} · Sem ${s[2]}`;
+const rowOf=m=>({code:m.code,name:m.name,credits:m.credits,grade:'',marks:'',ngpa:!!m.ngpa,repeat:false,elective:!!m.elective});
+const blank=()=>({code:'',name:'',credits:3,grade:'',marks:'',ngpa:false,repeat:false});
+const defCredits=(p,s)=>CUR[p][s].filter(m=>!m.ngpa&&!m.elective).reduce((a,m)=>a+m.credits,0)+3*((ELN[p]||{})[s]||0);
+const fresh=()=>({prog:'CS',tab:'sem',sem:{CS:'1-1',CSE:'1-1'},rows:{CS:{},CSE:{}},custom:[blank(),blank(),blank(),blank()],cg:{CS:{},CSE:{}},upTo:{CS:'4-2',CSE:'4-2'},target:'3.7'});
+const KEY='sliit-cs-cse-gpa-v1';
+let S;
+try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const semRows=()=>{const p=S.prog,s=S.sem[p];if(!S.rows[p][s])S.rows[p][s]=CUR[p][s].map(rowOf);return S.rows[p][s]};
+const cgRow=s=>{const p=S.prog;if(!S.cg[p][s])S.cg[p][s]={credits:defCredits(p,s),gpa:''};return S.cg[p][s]};
+const markToGrade=m=>{for(const g of GRADES)if(m>=g[2])return g[0];return 'E'};
+const cls=g=>g==null?null:g>=3.7?['First Class','c1']:g>=3.3?['Second Class (Upper)','c2']:g>=3.0?['Second Class (Lower)','c3']:g>=2.0?['Pass','c4']:['Below pass','c5'];
+const pointOf=r=>{let gp=GP[r.grade];if(r.repeat&&PASS.has(r.grade))gp=Math.min(gp,2);return gp};
+
+function calc(rows){
+  let pts=0,gc=0,ng=0,failed=0,earned=0,allPass=true,graded=0;
+  rows.forEach(r=>{
+    if(!r.grade)return;graded++;
+    const cr=+r.credits||0,pass=PASS.has(r.grade);
+    if(pass)earned+=cr;else{failed+=cr;allPass=false}
+    if(r.ngpa||r.grade==='P'||r.grade==='F'){ng+=cr;return}
+    pts+=cr*pointOf(r);gc+=cr;
+  });
+  const gpa=gc?pts/gc:null;
+  return {gpa,pts,gc,ng,failed,earned,graded,dean:gpa!=null&&gpa>=3.7&&allPass};
+}
+
+function gradeOpts(sel){
+  return `<option value="">—</option>`+GRADES.map(g=>`<option ${g[0]===sel?'selected':''}>${g[0]}</option>`).join('')+
+  `<option value="P" ${sel==='P'?'selected':''}>Pass</option><option value="F" ${sel==='F'?'selected':''}>Fail</option>`;
+}
+function rowHTML(r,i){
+  const cr=CREDITS.includes(+r.credits)?CREDITS:[...CREDITS,+r.credits].sort((a,b)=>a-b);
+  const fail=r.grade&&!PASS.has(r.grade);
+  return `<div class="mrow${fail?' fail':''}${r.elective?' el':''}" data-i="${i}">
+<input class="code" data-f="code" value="${esc(r.code)}" placeholder="Code" aria-label="Module code">
+<input class="name" data-f="name" value="${esc(r.name)}" placeholder="${r.elective?'Elective':'Module name'}" aria-label="Module name" title="${esc(r.name)}${r.elective?' (elective)':''}">
+<select data-f="credits" aria-label="Credits">${cr.map(c=>`<option ${c==r.credits?'selected':''}>${c}</option>`).join('')}</select>
+<input class="marks" data-f="marks" type="number" min="0" max="100" step="any" inputmode="decimal" value="${esc(r.marks)}" placeholder="Marks" aria-label="Marks out of 100">
+<select data-f="grade" aria-label="Grade">${gradeOpts(r.grade)}</select>
+<label class="tog tng"><input type="checkbox" data-f="ngpa" ${r.ngpa?'checked':''}><span>Non-GPA</span></label>
+<label class="tog trp"><input type="checkbox" data-f="repeat" ${r.repeat?'checked':''}><span>Repeat</span></label>
+<button class="del" data-act="del" aria-label="Delete row">×</button></div>`;
+}
+
+function bindRows(box,getRows,after){
+  box.addEventListener('input',ev=>onRow(ev,box,getRows,after));
+  box.addEventListener('change',ev=>onRow(ev,box,getRows,after));
+  box.addEventListener('click',ev=>{
+    const b=ev.target.closest('[data-act=del]');if(!b)return;
+    const i=+b.closest('.mrow').dataset.i;getRows().splice(i,1);after(true);
+  });
+}
+function onRow(ev,box,getRows,after){
+  const el=ev.target,f=el.dataset.f;if(!f)return;
+  const rowEl=el.closest('.mrow'),r=getRows()[+rowEl.dataset.i];if(!r)return;
+  if(el.type==='checkbox')r[f]=el.checked;
+  else if(f==='credits')r[f]=+el.value;
+  else r[f]=el.value;
+  if(f==='marks'){
+    const v=parseFloat(el.value);
+    if(el.value!==''&&!isNaN(v)){const m=Math.max(0,Math.min(100,v));r.grade=markToGrade(m);rowEl.querySelector('[data-f=grade]').value=r.grade}
+  }
+  if(f==='grade'){
+    if(r.marks!==''&&markToGrade(parseFloat(r.marks))!==r.grade){r.marks='';rowEl.querySelector('.marks').value=''}
+    if((r.grade==='P'||r.grade==='F')&&!r.ngpa){r.ngpa=true;rowEl.querySelector('[data-f=ngpa]').checked=true}
+  }
+  rowEl.classList.toggle('fail',!!r.grade&&!PASS.has(r.grade));
+  after(false);
+}
+
+function resultHTML(res,rows,title,btn){
+  const c=cls(res.gpa);
+  const bars=rows.filter(r=>r.grade).map(r=>{
+    const n=r.ngpa||r.grade==='P'||r.grade==='F',gp=n?null:pointOf(r),f=!PASS.has(r.grade);
+    return `<div class="bar${f?' f':''}${n?' n':''}"><s>${esc(r.code||r.name.slice(0,8)||'Module')}</s><i style="width:${n?100:Math.max(2,gp/4*100)}%"></i><em>${n?(r.grade==='F'?'Fail':'Pass'):esc(r.grade)}</em></div>`}).join('');
+  return `<div class="res-k">${esc(title)}</div>
+<div class="big">${f2(res.gpa)}</div>
+${c?`<span class="pill ${c[1]}">${c[0]}</span>`:'<span class="pill">Add grades to see your GPA</span>'}${res.dean?'<span class="dean">Dean’s List</span>':''}
+<dl class="stats"><dt>GPA credits</dt><dd>${res.gc}</dd><dt>Quality points</dt><dd>${f2(res.pts)}</dd><dt>Non-GPA credits</dt><dd>${res.ng}</dd><dt>Credits earned</dt><dd>${res.earned}</dd><dt>Failed credits (repeat)</dt><dd class="${res.failed?'badv':''}">${res.failed}</dd></dl>
+${res.gc?`<p class="sum">${f2(res.pts)} quality points ÷ ${res.gc} credits = ${f2(res.gpa)}</p>`:''}
+${bars?`<div class="bars">${bars}</div>`:''}
+${btn||''}`;
+}
+
+/* ---------- semester view ---------- */
+function renderChips(){
+  const p=S.prog;
+  $('chips').innerHTML=SEMS.map(s=>{
+    const rows=S.rows[p][s],g=rows?calc(rows).gpa:null;
+    return `<button class="chip" data-sem="${s}" aria-pressed="${S.sem[p]===s}"><b>${semLabel(s)}</b><span>${g==null?'':f2(g)}</span></button>`}).join('');
+}
+function renderSem(full){
+  const p=S.prog,s=S.sem[p],rows=semRows();
+  if(full){
+    $('semTitle').textContent=`Year ${s[0]} · Semester ${s[2]}`;
+    $('semRows').innerHTML=rows.map(rowHTML).join('')||'<p class="note">No modules. Add one below.</p>';
+    const n=(ENOTE[p]||{})[s];$('semNote').hidden=!n;$('semNote').textContent=n||'';
+  }
+  const res=calc(rows);
+  $('semRes').innerHTML=resultHTML(res,rows,`${PNAME[p]} · ${semLabel(s)}`,`<button class="btn pri" id="toCg" ${res.gpa==null?'disabled':''}>Use this GPA in the CGPA table</button>`);
+  renderChips();mbar();save();
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-sem]');if(!b)return;S.sem[S.prog]=b.dataset.sem;renderSem(true)});
+bindRows($('semRows'),semRows,full=>renderSem(full));
+$('semAdd').onclick=()=>{semRows().push(blank());renderSem(true);const r=$('semRows').querySelectorAll('.name');r[r.length-1]?.focus()};
+$('semClear').onclick=()=>{semRows().forEach(r=>{r.grade='';r.marks='';r.repeat=false});renderSem(true)};
+$('semReset').onclick=()=>{if(!confirm('Reset this semester to the default module list? Grades and added modules will be removed.'))return;delete S.rows[S.prog][S.sem[S.prog]];renderSem(true)};
+$('semRes').addEventListener('click',e=>{
+  if(e.target.id!=='toCg')return;
+  const p=S.prog,s=S.sem[p],res=calc(semRows());if(res.gpa==null)return;
+  const c=cgRow(s);c.gpa=f2(res.gpa);c.credits=res.gc;save();
+  e.target.textContent='Saved to the CGPA table ✓';
+});
+
+/* ---------- custom view ---------- */
+const cusRows=()=>S.custom;
+function renderCus(full){
+  if(full)$('cusRows').innerHTML=S.custom.map(rowHTML).join('')||'<p class="note">No modules yet. Add one below.</p>';
+  $('cusRes').innerHTML=resultHTML(calc(S.custom),S.custom,'Custom GPA');
+  mbar();save();
+}
+bindRows($('cusRows'),cusRows,full=>renderCus(full));
+$('cusAdd').onclick=()=>{S.custom.push(blank());renderCus(true);const r=$('cusRows').querySelectorAll('.name');r[r.length-1]?.focus()};
+$('cusReset').onclick=()=>{if(!confirm('Remove all custom modules?'))return;S.custom=[blank()];renderCus(true)};
+
+/* ---------- CGPA view ---------- */
+function cgCalc(){
+  const p=S.prog,up=SEMS.indexOf(S.upTo[p]);let pts=0,cr=0;
+  const yr={1:[0,0,0],2:[0,0,0],3:[0,0,0],4:[0,0,0]},sem={};
+  SEMS.forEach((s,i)=>{
+    const e=cgRow(s),g=parseFloat(e.gpa),c=parseFloat(e.credits);
+    if(!(g>=0&&g<=4)||!(c>0))return;
+    sem[s]=g;if(i>up)return;
+    pts+=g*c;cr+=c;const y=+s[0];yr[y][0]+=g*c;yr[y][1]+=c;yr[y][2]++;
+  });
+  const ygpa={};let ws=0,wt=0,done=0,doneW=0;
+  [1,2,3,4].forEach(y=>{if(yr[y][1]){ygpa[y]=yr[y][0]/yr[y][1];ws+=W[y]*ygpa[y];wt+=W[y]}if(yr[y][2]===2){done+=W[y]*ygpa[y];doneW+=W[y]}});
+  const complete=[1,2,3,4].filter(y=>yr[y][2]===2);
+  return {cgpa:cr?pts/cr:null,pts,cr,ygpa,yr,sem,up,wnorm:wt?ws/wt:null,wt,wfull:complete.length===4?ws:null,complete,done,doneW};
+}
+function renderCgTable(){
+  const p=S.prog;
+  $('upTo').innerHTML=SEMS.map(s=>`<option value="${s}" ${S.upTo[p]===s?'selected':''}>${semLabel(s)}</option>`).join('');
+  $('cgBody').innerHTML=SEMS.map((s,i)=>{
+    const e=cgRow(s),rows=S.rows[p][s],g=rows?calc(rows):null;
+    return `<tr data-s="${s}" class="${s[2]==='1'&&s!=='1-1'?'ys':''}${i>SEMS.indexOf(S.upTo[p])?' out':''}">
+<td>${semLabel(s)}${s[2]==='1'?` <span class="w">· Year ${s[0]} = ${W[s[0]]*100}%</span>`:''}</td>
+<td><input id="cr-${s}" data-k="credits" type="number" min="0" step="1" inputmode="numeric" value="${esc(e.credits)}" aria-label="${semLabel(s)} credits"></td>
+<td><input id="gpa-${s}" data-k="gpa" type="number" min="0" max="4" step="0.01" inputmode="decimal" value="${esc(e.gpa)}" placeholder="0.00" aria-label="${semLabel(s)} GPA"></td>
+<td>${g&&g.gpa!=null?`<button class="link" data-use="${s}">Use ${f2(g.gpa)}</button>`:''}</td></tr>`}).join('');
+}
+function renderCg(){
+  const r=cgCalc(),p=S.prog,c=cls(r.wnorm);
+  $('cgRes').innerHTML=`<div class="res-k">CGPA up to ${semLabel(S.upTo[p])}</div>
+<div class="big">${f2(r.cgpa)}</div>
+<dl class="stats" style="margin-top:4px"><dt>${r.wfull!=null?'Final WGPA':'Current WGPA (normalised)'}</dt><dd style="font-size:20px">${f2(r.wfull!=null?r.wfull:r.wnorm)}</dd></dl>
+<p style="margin:10px 0 0">${c?`<span class="pill ${c[1]}">${c[0]}</span>`:'<span class="pill">Enter a GPA to start</span>'}</p>
+<dl class="stats"><dt>GPA credits counted</dt><dd>${r.cr}</dd><dt>Quality points</dt><dd>${f2(r.pts)}</dd><dt>Years with data</dt><dd>${Object.keys(r.ygpa).length} of 4</dd></dl>
+${r.cr?`<p class="sum">CGPA = ${f2(r.pts)} ÷ ${r.cr} = ${f2(r.cgpa)}</p>`:''}
+${r.wt?`<p class="sum">WGPA = (${[1,2,3,4].filter(y=>r.ygpa[y]!=null).map(y=>`${W[y].toFixed(1)}×${f2(r.ygpa[y])}`).join(' + ')})${r.wfull!=null?'':` ÷ ${r.wt.toFixed(1)}`} = ${f2(r.wfull!=null?r.wfull:r.wnorm)}</p>`:''}`;
+  // chart
+  const thr=[[3.7,'3.70'],[3.3,'3.30'],[3.0,'3.00'],[2.0,'2.00']];
+  $('chart').innerHTML=thr.map(t=>`<div class="thr" style="bottom:${t[0]/4*100}%"><span>${t[1]}</span></div>`).join('')+
+    (r.cgpa!=null?`<div class="thr cg" style="bottom:${r.cgpa/4*100}%"><span>${f2(r.cgpa)}</span></div>`:'')+
+    `<div class="cols">${SEMS.map((s,i)=>{const g=r.sem[s];return `<div class="col${i>r.up?' out':''}"><i style="height:${g==null?0:g/4*100}%"></i>${g!=null?`<b style="bottom:${g/4*100}%">${f2(g)}</b>`:''}<span>Y${s[0]}S${s[2]}</span></div>`}).join('')}</div>`;
+  $('years').innerHTML=[1,2,3,4].map(y=>{const g=r.ygpa[y],n=r.yr[y][2];
+    return `<div class="yc"><h3>Year ${y} <span>${W[y]*100}%</span></h3><div>${f2(g)}</div><p>${n===2?'Complete':n===1?'1 of 2 semesters':'No data yet'}${g!=null?` · adds ${(W[y]*g).toFixed(2)}`:''}</p></div>`}).join('');
+  // forecast
+  const T=parseFloat(S.target),remW=1-r.doneW,tc=cls(T)[0];let h;
+  if(!r.complete.length)h=`<span>Finish at least one full year (both semesters) to get a forecast.</span><strong>${f2(T)}</strong><span>For now: hold an average of ${f2(T)} in every year to reach ${tc}.</span>`;
+  else if(remW<1e-9)h=`<span>All four years are in. Final WGPA</span><strong>${f2(r.done)}</strong><span>${r.done>=T-1e-9?`You reached ${tc}.`:`That is ${f2(T-r.done)} short of ${tc}.`}</span>`;
+  else{const need=(T-r.done)/remW,rest=[1,2,3,4].filter(y=>!r.complete.includes(y)).map(y=>'Year '+y).join(', ');
+    if(need>4+1e-9){$('fcOut').className='fcout bad';$('fcOut').innerHTML=`<span>${tc} is out of reach.</span><strong>${f2(need)} needed</strong><span>Even 4.00 in ${rest} gives at most ${f2(r.done+4*remW)}. Aim for the next class down.</span>`;return}
+    h=need<=0?`<span>${tc} is already secured by your completed years.</span><strong>Secured</strong><span>Any result in ${rest} keeps you there.</span>`
+      :`<span>Average needed in ${rest}</span><strong>${f2(need)}</strong><span>Completed years give ${f2(r.done)} of the ${f2(T)} target; the remaining ${Math.round(remW*100)}% of weight must supply the rest.</span>`;}
+  $('fcOut').className='fcout';$('fcOut').innerHTML=h;
+}
+function renderCgAll(){renderCgTable();renderCg();mbar();save()}
+$('cgBody').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;cgRow(e.target.closest('tr').dataset.s)[k]=e.target.value;renderCg();mbar();save()});
+$('cgBody').addEventListener('click',e=>{const s=e.target.dataset.use;if(!s)return;const g=calc(S.rows[S.prog][s]);const c=cgRow(s);c.gpa=f2(g.gpa);c.credits=g.gc;renderCgAll()});
+$('upTo').onchange=e=>{S.upTo[S.prog]=e.target.value;renderCgAll()};
+$('target').onchange=e=>{S.target=e.target.value;renderCg();save()};
+$('cgFill').onclick=()=>{let n=0;SEMS.forEach(s=>{const rows=S.rows[S.prog][s];if(!rows)return;const g=calc(rows);if(g.gpa==null)return;const c=cgRow(s);c.gpa=f2(g.gpa);c.credits=g.gc;n++});renderCgAll();if(!n)alert('No graded semesters found in the Semester GPA tab yet.')};
+$('cgReset').onclick=()=>{if(!confirm('Clear all GPAs in this table?'))return;S.cg[S.prog]={};renderCgAll()};
+
+/* ---------- shell ---------- */
+function mbar(){
+  let l,v;
+  if(S.tab==='sem'){l=semLabel(S.sem[S.prog])+' GPA';v=calc(semRows()).gpa}
+  else if(S.tab==='custom'){l='Custom GPA';v=calc(S.custom).gpa}
+  else{const r=cgCalc();l='CGPA · WGPA '+f2(r.wfull!=null?r.wfull:r.wnorm);v=r.cgpa}
+  $('mbarL').textContent=l;$('mbarV').textContent=f2(v);
+}
+function renderAll(){
+  ['CS','CSE'].forEach(p=>$('p-'+p).setAttribute('aria-pressed',S.prog===p));
+  ['sem','custom','cgpa'].forEach(t=>{$('t-'+t).setAttribute('aria-selected',S.tab===t);$('v-'+t).classList.toggle('on',S.tab===t)});
+  $('target').value=S.target;
+  renderSem(true);renderCus(true);renderCgAll();
+}
+document.querySelectorAll('[data-prog]').forEach(b=>b.onclick=()=>{S.prog=b.dataset.prog;renderAll()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;renderAll()});
+
+$('gtBody').innerHTML=GRADES.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[2]} – ${[100,89,79,74,69,64,59,54,44,39,34,29][GRADES.indexOf(g)]}</td><td>${g[1].toFixed(1)}</td><td>${g[3]}</td></tr>`).join('');
+$('openGuide').onclick=()=>$('guide').showModal();
+$('closeGuide').onclick=()=>$('guide').close();
+$('guide').addEventListener('click',e=>{if(e.target===$('guide'))$('guide').close()});
+
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='sliit-gpa-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('imp').onclick=()=>$('impFile').click();
+$('impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||typeof d!=='object'||!d.rows||!d.cg)throw 0;S=Object.assign(fresh(),d);save();renderAll()}).catch(()=>alert('That file is not a valid export from this calculator.'));e.target.value=''};
+$('prt').onclick=()=>window.print();
+
+renderAll();
+}
+</script>
+</body>
+</html>
